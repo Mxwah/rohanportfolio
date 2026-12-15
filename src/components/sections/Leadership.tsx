@@ -8,10 +8,22 @@ import { Reveal } from "../layout/Reveal";
 
 const ROWS = [
   {
+    big: "$120K",
+    small: "annual funds",
+    org: "Phi Delta Theta, Treasurer",
+    detail: "Budget, dues and vendor payments, with an automated Excel system for reminders and delinquency tracking.",
+  },
+  {
     big: "1",
     small: "of 12",
     org: "University of Akron Ambassadors",
     detail: "Ambassador. 20% acceptance, alumni and stakeholder engagement.",
+  },
+  {
+    big: "24–26",
+    small: "students per cohort",
+    org: "College of Business, Teaching Assistant",
+    detail: "Designed and teach a weekly career-development curriculum: LinkedIn, resumes, interviews, internship search.",
   },
   {
     big: "60",
@@ -25,12 +37,6 @@ const ROWS = [
     org: "Delta Sigma Pi, professional business fraternity",
     detail: "Elected to lead onboarding and education for 20 new members.",
   },
-  {
-    big: "$3.2K+",
-    small: "sponsorships",
-    org: "Phi Delta Theta, Alumni Relations Chairman",
-    detail: "Homecoming alumni reunion: 300+ attendees, $8.4K budget, 6 vendors.",
-  },
 ];
 
 export function Leadership() {
@@ -43,7 +49,7 @@ export function Leadership() {
       <Reveal>
         <div className="flex items-baseline justify-between">
           <h2 className="text-[clamp(2rem,4vw,3rem)] font-bold text-ink">Campus leadership</h2>
-          <span className="tnum text-[13px] text-ink-2">Fall 2026</span>
+          <span className="tnum text-[13px] text-ink-2">2026–27</span>
         </div>
       </Reveal>
 

@@ -11,7 +11,7 @@ const EDUCATION: Panel = {
   role: "B.S. Financial Management, Economics minor. Honors College",
   value: 3.95,
   decimals: 2,
-  context: "GPA. Dean's List, Fall 2025 and Spring 2026. Expected December 2028.",
+  context: "GPA. Dean's List. James D. Oatts Scholarship, ~0.3% selection. Expected December 2028.",
 };
 
 export function Education() {

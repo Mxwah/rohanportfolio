@@ -33,7 +33,7 @@ const DETAIL_LINES = [
   "Authored the governing constitution and bylaws.",
   "Designed the brand identity system and built the public website.",
   "Built the 9-month operating plan, including a partnership initiative with the City of Akron and Summit County Mayor's Office.",
-  "Staffed a 5-person executive board, built ties with four university departments, and brought in industry speakers.",
+  "Staffed a 7-person executive board, built ties with four university departments, and brought in industry speakers.",
 ];
 
 // In scrub mode every item carries the aria-line class and GSAP owns its
