@@ -1,3 +1,4 @@
+import * as owl from "ascii.rest/pieces/owl";
 import { Reveal } from "../layout/Reveal";
 import { FactRows, type FactRow } from "../ui/FactRows";
 
@@ -18,6 +19,7 @@ const ROWS: FactRow[] = [
     org: "Autonomous LLM Trading Agent",
     detail:
       "Long/short equity on Alpaca paper trading, in Python. Signals pick the trades; a Claude analyst can only shrink or veto them.",
+    art: owl,
   },
   {
     big: "RPM",

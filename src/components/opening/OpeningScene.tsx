@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import * as butterfly from "ascii.rest/pieces/butterfly";
 import { useReducedMotion } from "../../lib/useReducedMotion";
+import { AsciiPiece } from "../ascii/AsciiPiece";
 
-// The opening act: nothing on screen but the name, which plots itself in left to
+// Under reduced motion the piece holds one frame: pick one with the wings open.
+const BUTTERFLY = { ...butterfly, meta: { ...butterfly.meta, still: 0.9 } };
+
+// The opening act: a butterfly above the name, which plots itself in left to
 // right (a clip-path wipe with a travelling caret and a blur that clears as the
 // letters land), then hands off to the page beneath. Plays once, is skippable
 // with a click, scroll, or key, and snaps instantly under reduced motion.
@@ -117,10 +122,11 @@ export function OpeningScene({ onFinish }: { onFinish: () => void }) {
   return (
     <div
       ref={overlayRef}
-      className="fixed inset-0 flex items-center justify-center bg-bg px-6"
+      className="fixed inset-0 flex flex-col items-center justify-center bg-bg px-6"
       style={{ zIndex: 8000 }}
       aria-label="Rohan Dhruv"
     >
+      <AsciiPiece piece={BUTTERFLY} className="mb-4 text-[8px] sm:text-[11px]" />
       <div ref={textRef} className="relative" style={{ clipPath: "inset(0 100% 0 0)", filter: "blur(6px)" }}>
         <span className="font-display text-[clamp(2.6rem,9vw,7rem)] font-extrabold leading-none tracking-tight text-ink">
           Rohan Dhruv

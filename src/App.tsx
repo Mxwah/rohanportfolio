@@ -6,6 +6,7 @@ import { OpeningScene } from "./components/opening/OpeningScene";
 import { Nav } from "./components/layout/Nav";
 import { Home } from "./pages/Home";
 import { DcfPage } from "./pages/DcfPage";
+import { NotFound } from "./pages/NotFound";
 
 // The river pulls in three.js and the bloom composer, so it loads after first
 // paint instead of riding in the initial bundle. Until it arrives the flat
@@ -35,6 +36,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/dcf" element={<DcfPage />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
     </>

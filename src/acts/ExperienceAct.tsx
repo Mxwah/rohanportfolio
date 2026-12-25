@@ -1,6 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import gsap from "gsap";
+import * as twistedRing from "ascii.rest/pieces/twisted-ring";
+import type { Piece } from "ascii.rest";
+import { AsciiPiece } from "../components/ascii/AsciiPiece";
 import { useReducedMotion } from "../lib/useReducedMotion";
 import { skipPastPin } from "../lib/usePinnedPhases";
 import { SkipPin } from "../components/ui/SkipPin";
@@ -30,6 +33,8 @@ export interface Panel {
   static?: boolean;
   context: string;
   placeholder?: boolean;
+  // ASCII piece set in the empty top right of the spread.
+  art?: Piece;
 }
 
 // Real numbers from the August 2026 resume, concised to the critical fact.
@@ -38,7 +43,7 @@ export interface Panel {
 // One panel per role: a recruiter's scroll budget is the scarcest resource on
 // the page, so each org gets one number and one clause, never a bullet dump.
 const PANELS: Panel[] = [
-  { org: "Timken", role: "Incoming Finance & Accounting Intern, Summer 2027", value: 2027, static: true, context: "Offer accepted. Rotational role across FP&A, Accounting, Tax and Audit in Canton, Ohio." },
+  { org: "Timken", role: "Incoming Finance & Accounting Intern, Summer 2027", value: 2027, static: true, context: "Offer accepted. Rotational role across FP&A, Accounting, Tax and Audit in Canton, Ohio.", art: twistedRing },
   { org: "Fleet Team", role: "Account Management Intern, May–Aug 2026", prefix: "$", value: 61, suffix: "K", context: "in client savings, plus 2,200 accounts mapped into 3 automated tools, cutting mapping time from 2 hours to 20 seconds." },
   { org: "Mont Granite", role: "Summer Intern, 2023 and 2025", value: 80, suffix: "%", context: "support-delay reduction from Synthesis GPT, an internal AI assistant I built, used by 10+ staff." },
   { org: "Speranza Resources", role: "Procurement Intern, 6-day Brazil buying trip", value: 52, suffix: "%", context: "bundle price reduction supported in factory negotiations, $13.50 down to $6.50 per square foot." },
@@ -91,7 +96,14 @@ function Counter({
 // typographic language.
 export function PanelSpread({ p, active }: { p: Panel; active: boolean }) {
   return (
-    <div>
+    <div className="relative">
+      {p.art ? (
+        <AsciiPiece
+          piece={p.art}
+          play={active}
+          className="absolute right-0 top-12 text-[4.5px] sm:right-8 sm:top-4 sm:text-[5.5px] lg:text-[7px] xl:text-[8.5px]"
+        />
+      ) : null}
       <div className="border-t border-line pt-4">
         <span className="font-mono text-[12px] text-ink-3">{p.role ?? "Experience"}</span>
       </div>

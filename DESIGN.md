@@ -250,6 +250,15 @@ D&A = capex. `TV = fcfT/(wacc−tgr)`; `EV = Σpv + pvTV`. Guarded when
 Chart: 5-year bars, FCF solid + PV outline, monochrome, self-draws then updates
 live.
 
+### ASCII pieces
+
+One per spot, from ascii.rest (MIT, notice in `public/licenses.txt`): butterfly
+(opening scene), twisted ring (Timken spread), owl (trading agent row), Saturn
+(Contact), black hole (404). All in the site's ink except Saturn, the only
+colour on the site. They run only while on screen and hold a still frame under
+reduced motion. Saturn is computed in a worker because its setup would block
+the page for about 270ms.
+
 ## 9. Anti-slop contract (non-negotiable)
 
 Every component is held to these. Derived from the Impeccable brand register.

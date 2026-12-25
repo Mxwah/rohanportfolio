@@ -1,5 +1,6 @@
 import { Section } from "../layout/Section";
 import { Reveal } from "../layout/Reveal";
+import { SaturnRise } from "../ascii/SaturnRise";
 
 // Closing act: who I am and what I want, then the two ways to reach me.
 
@@ -9,17 +10,14 @@ const LINKEDIN = "https://www.linkedin.com/in/rohandhruv";
 export function Contact() {
   return (
     <Section id="contact" className="border-t border-line">
-      {/* Legibility scrim: the river comes back up to 0.6 alpha here and its
-          crest runs straight through the subcopy, so seat a feathered dark
-          ellipse under the text, same as the hero and experience spreads.
-          Full-bleed (body clips overflow-x): bounded by the 1240px shell, the
-          gradient was still dark at the shell's edge and cut a hard seam. */}
+      {/* Scrim: dims the river behind the whole act, so the copy reads and
+          Saturn is the subject. Full-bleed (body clips overflow-x) and feathered
+          at the top so there is no seam. */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-y-0 left-1/2 w-screen -translate-x-1/2"
         style={{
-          background:
-            "radial-gradient(ellipse 50% 70% at 42% 50%, rgba(11,11,13,0.92) 0%, rgba(11,11,13,0.6) 50%, rgba(11,11,13,0) 85%)",
+          background: "linear-gradient(to bottom, rgba(11,11,13,0) 0%, rgba(11,11,13,0.88) 14%)",
         }}
       />
       <Reveal className="relative">
@@ -58,8 +56,11 @@ export function Contact() {
             LinkedIn
           </a>
         </div>
-        <p className="mt-16 text-[12px] text-ink-3">© {new Date().getFullYear()} Rohan Dhruv</p>
       </Reveal>
+      <div className="relative mt-14 sm:mt-20">
+        <SaturnRise />
+      </div>
+      <p className="relative mt-10 text-[12px] text-ink-3">© {new Date().getFullYear()} Rohan Dhruv</p>
     </Section>
   );
 }
