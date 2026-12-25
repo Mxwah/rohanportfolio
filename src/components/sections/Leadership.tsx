@@ -1,12 +1,10 @@
 import { Reveal } from "../layout/Reveal";
+import { FactRows, type FactRow } from "../ui/FactRows";
 
-// Campus leadership in the site's own typographic language: the defining
-// fact set huge in the display face, seated on a baseline rule, with the org
-// and one line of context at the rule's right. Same composition as the
-// experience spreads, smaller scale. ARIA is deliberately absent; it has its
-// own act.
+// Campus leadership in the shared baseline-rule rows. ARIA is deliberately
+// absent; it has its own act.
 
-const ROWS = [
+const ROWS: FactRow[] = [
   {
     big: "$120K",
     small: "annual funds",
@@ -53,22 +51,7 @@ export function Leadership() {
         </div>
       </Reveal>
 
-      <div className="mt-4">
-        {ROWS.map((r, i) => (
-          <Reveal key={r.org} delay={i * 70}>
-            <div className="flex flex-col gap-3 border-b border-line pb-3 pt-10 sm:flex-row sm:items-end sm:justify-between sm:gap-8">
-              <div className="font-display text-[clamp(2.6rem,7vw,4.8rem)] font-extrabold leading-[0.88] tracking-tight text-ink">
-                {r.big}
-                <span className="ml-3 text-[0.34em] font-semibold text-ink-2">{r.small}</span>
-              </div>
-              <div className="max-w-md sm:text-right">
-                <div className="font-semibold text-ink">{r.org}</div>
-                <div className="mt-1 text-[13px] leading-relaxed text-ink-2">{r.detail}</div>
-              </div>
-            </div>
-          </Reveal>
-        ))}
-      </div>
+      <FactRows rows={ROWS} />
     </section>
   );
 }

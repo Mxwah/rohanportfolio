@@ -9,7 +9,7 @@ import { Reveal } from "../layout/Reveal";
 const EDUCATION: Panel = {
   org: "The University of Akron",
   role: "B.S. Financial Management, Economics minor. Honors College",
-  value: 3.95,
+  value: 3.83,
   decimals: 2,
   context: "GPA. Dean's List. James D. Oatts Scholarship, ~0.3% selection. Expected December 2028.",
 };

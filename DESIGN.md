@@ -145,13 +145,18 @@ Single page + one route. The page is a sequence of full-viewport acts (see
    per-act particle formations.
 3. **Education** (`Education.tsx`, `#education`) — its own addressable
    section in the composed-spread language (reuses `PanelSpread`): U Akron
-   set huge, 3.95 GPA counting on the baseline rule, Honors College, Dean's
+   set huge, 3.83 GPA counting on the baseline rule, Honors College, Dean's
    List x2, Dec 2028. Split out of the experience pin because a degree is
    not work experience and the nav needs a real anchor.
 4. **Experience** — pinned sequence (`ExperienceAct`), all real July-2026
    resume content: Fleet Team x3 ($46K/103 accts, 2,200 accts/3 maps, 260+
    SKUs) → Mont Granite 80% (Synthesis GPT) → Speranza 52% (Brazil trip) →
    Validom $9K+ (founder). Fleet Feet retail deliberately omitted.
+   **Projects** (`Projects.tsx`, `#projects`, added Jan 2027) sits right
+   after: resume projects with nothing to interact with on the page (Timken
+   DCF, LLM trading agent, CFA Research Challenge), in the same baseline-rule
+   rows as Leadership (`ui/FactRows.tsx`). Playable projects stay their own
+   acts.
 5. **Portfolio Simulator** (`src/acts/SimulatorAct.tsx`) — beginner-first,
    rebuilt from Rohan's original, now a CINEMATIC WALKTHROUGH (spec:
    `docs/2026-07-23-project-cinematics.md`). Pins 2.4 screens; scroll beats:

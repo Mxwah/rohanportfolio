@@ -11,6 +11,7 @@ const LINKS = [
   { label: "Model", id: "model" },
   { label: "Education", id: "education" },
   { label: "Experience", id: "experience" },
+  { label: "Projects", id: "projects" },
   { label: "Simulator", id: "simulator" },
   { label: "Macro", id: "macro" },
   { label: "Mont AI", id: "mont-ai" },

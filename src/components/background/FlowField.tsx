@@ -319,6 +319,7 @@ export function FlowField() {
       { id: "model", a: 1, y: 0, s: 1 },
       { id: "education", a: 0.18, y: -2.6, s: 0.45 },
       { id: "experience", a: 0.18, y: -2.6, s: 0.45 },
+      { id: "projects", a: 0.18, y: -2.6, s: 0.45 },
       { id: "simulator", a: 0.18, y: -2.6, s: 0.45 },
       { id: "macro", a: 0.18, y: -2.6, s: 0.45 },
       { id: "mont-ai", a: 0.18, y: -2.6, s: 0.45 },
