@@ -7,8 +7,8 @@ export function fmtMoney(v: number): string {
   return `$${v.toFixed(0)}M`;
 }
 
-export function fmtShare(v: number): string {
-  return `$${v.toFixed(2)}`;
+export function fmtMultiple(v: number): string {
+  return `${v.toFixed(1)}x`;
 }
 
 export function fmtPct(v: number, dec = 1): string {

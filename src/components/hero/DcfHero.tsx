@@ -1,18 +1,15 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { DEFAULT_INPUTS, runDcf } from "../../lib/dcf";
 import { setHeroCurve } from "../../lib/field-link";
-import { fmtMoney, fmtShare } from "../../lib/format";
+import { fmtMoney, fmtMultiple, fmtPct } from "../../lib/format";
 import { CountUp } from "./CountUp";
-import { Slider } from "../ui/Slider";
+import { useTimkenModel } from "./useTimkenModel";
 
 // The signature act. The name rides high, the river owns the center of the
 // viewport unobstructed, and the model is a terminal-style instrument bar
 // docked at the bottom: three outputs and four sliders in a strip. There is no
 // chart here on purpose: the river IS the chart (its course follows the live
 // FCF curve via field-link); the bar chart lives on /dcf with the full table.
-
-const pct1 = (v: number) => `${v.toFixed(1)}%`;
 
 function Output({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -24,22 +21,7 @@ function Output({ label, children }: { label: string; children: React.ReactNode 
 }
 
 export function DcfHero() {
-  const [growth, setGrowth] = useState(12);
-  const [margin, setMargin] = useState(22);
-  const [wacc, setWacc] = useState(10);
-  const [tgr, setTgr] = useState(2.5);
-
-  const result = useMemo(
-    () =>
-      runDcf({
-        ...DEFAULT_INPUTS,
-        growth: growth / 100,
-        margin: margin / 100,
-        wacc: wacc / 100,
-        tgr: tgr / 100,
-      }),
-    [growth, margin, wacc, tgr],
-  );
+  const { result, sliders, isBase } = useTimkenModel();
 
   // Feed the river: its course follows this curve.
   useEffect(() => {
@@ -73,7 +55,7 @@ export function DcfHero() {
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[46%]"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[68%] sm:h-[46%]"
         style={{ background: "linear-gradient(to top, rgba(11,11,13,0.92) 40%, rgba(11,11,13,0))" }}
       />
 
@@ -92,16 +74,19 @@ export function DcfHero() {
       {/* Bottom: the instrument bar. */}
       <div className="relative mx-auto w-full max-w-shell">
         <div className="border-t border-line pt-5">
+          <p className="mb-4 text-[13px] text-ink-2">
+            My Timken (NYSE: TKR) DCF, {isBase ? "December 2026" : "your assumptions"}
+          </p>
           <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
-            <div className="flex flex-wrap gap-x-10 gap-y-4">
-              <Output label="Intrinsic / sh">
-                {result.valid ? <CountUp value={result.intrinsicPerShare} format={fmtShare} /> : "n/a"}
-              </Output>
-              <Output label="Enterprise">
+            <div className="flex flex-wrap gap-x-8 gap-y-4 sm:gap-x-10">
+              <Output label="EV">
                 {result.valid ? <CountUp value={result.enterpriseValue} format={fmtMoney} /> : "n/a"}
               </Output>
-              <Output label="Equity">
-                {result.valid ? <CountUp value={result.equityValue} format={fmtMoney} /> : "n/a"}
+              <Output label="Exit multiple">
+                {result.valid ? <CountUp value={result.exitMultiple} format={fmtMultiple} /> : "n/a"}
+              </Output>
+              <Output label="Terminal %">
+                {result.valid ? <CountUp value={result.terminalPct} format={fmtPct} /> : "n/a"}
               </Output>
             </div>
             <Link
@@ -119,10 +104,7 @@ export function DcfHero() {
           )}
 
           <div className="mt-6 grid grid-cols-1 gap-x-10 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
-            <Slider label="Revenue growth" value={growth} min={0} max={50} step={0.5} format={pct1} onChange={setGrowth} />
-            <Slider label="EBITDA margin" value={margin} min={1} max={60} step={0.5} format={pct1} onChange={setMargin} />
-            <Slider label="WACC" value={wacc} min={4} max={25} step={0.5} format={pct1} onChange={setWacc} />
-            <Slider label="Terminal growth" value={tgr} min={0} max={5} step={0.1} format={pct1} onChange={setTgr} />
+            {sliders}
           </div>
         </div>
       </div>

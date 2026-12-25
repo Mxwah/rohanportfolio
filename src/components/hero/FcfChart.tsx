@@ -89,7 +89,7 @@ export function FcfChart({ years }: { years: DcfYear[] }) {
       .attr("fill", MUTED)
       .attr("font-family", "Spline Sans Mono, monospace")
       .attr("font-size", 10)
-      .text((d) => `Yr ${d.year}`);
+      .text((d) => d.label);
 
     const dur = drawnOnce.current ? 0 : 900;
     const baseline = y(0);

@@ -13,7 +13,7 @@ model, treated as a piece — not a static hero.
 
 The page opens directly onto a **live, self-assembling DCF model**. Four sliders
 (revenue growth, EBITDA margin, WACC, terminal growth) drive three outputs
-(intrinsic value / share, enterprise value, equity value) and a self-drawing
+(enterprise value, exit multiple, terminal value share) and a self-drawing
 cash-flow chart. The name is set large over the instrument, not in a separate
 banner. Everything recalculates live on drag.
 
@@ -232,14 +232,20 @@ scenario on re-entry (one-time handoff ref).
 
 ## 8. DCF spec (see `src/lib/dcf.ts`)
 
-Hero sliders: growth 0–50% (12), margin 1–60% (22), WACC 4–25% (10), TGR 0–5%
-(2.5). Held constant (editable on `/dcf` later): base rev $500M, D&A 4%, capex
-5%, ΔNWC 2%, tax 21%, net debt $200M, shares 100M.
+Rohan's Timken (NYSE: TKR) model, December 2026, rebuilt from the Excel
+workbook (Jan 2027; replaced the illustrative company). Opens on the base case,
+which must equal the workbook: EV $8,116M, 8.7x exit multiple, 73.1% terminal.
 
-Per year (1–5): `rev = rev0·(1+g)^y`; `ebitda = rev·margin`; `ebit = ebitda − D&A`;
-`nopat = ebit·(1−tax)`; `fcf = nopat + D&A − capex − ΔNWC`; `pv = fcf/(1+wacc)^y`.
-`TV = fcf₅·(1+tgr)/(wacc−tgr)`; `pvTV = TV/(1+wacc)^5`. **EV = Σpv + pvTV;
-Equity = EV − netDebt; Intrinsic = Equity/shares.** Guarded when `wacc ≤ tgr`.
+**Per-share value, equity value and market price never appear on the site**
+(Rohan's call). The model stops at EV.
+
+Sliders: average growth 0–10% (4.0, shifts a 5%→3% fade), margin 10–30% (18),
+WACC 6–14% (9.2), TGR 0–4% (2.5). Filing inputs are constants in `dcf.ts`.
+
+Per year (FY27E–FY31E): `ebit = ebitda − D&A`; `nopat = ebit·(1−tax)`;
+`fcf = nopat + D&A − capex − ΔNWC`, with ΔNWC on added revenue. Terminal year:
+D&A = capex. `TV = fcfT/(wacc−tgr)`; `EV = Σpv + pvTV`. Guarded when
+`wacc ≤ tgr`.
 
 Chart: 5-year bars, FCF solid + PV outline, monochrome, self-draws then updates
 live.
