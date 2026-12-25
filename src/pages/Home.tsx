@@ -10,8 +10,8 @@ import { Leadership } from "../components/sections/Leadership";
 import { Contact } from "../components/sections/Contact";
 
 // The one-page story: the live model, education, the pinned experience
-// sequence, projects, the simulator, the macro model, Mont AI, ARIA as the crescendo
-// (the river drains into its rising stage), then selections and contact.
+// sequence, projects, the simulator, the macro model, Mont AI, ARIA, then
+// selections and contact.
 export function Home() {
   return (
     <>

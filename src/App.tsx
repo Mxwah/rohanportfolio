@@ -26,7 +26,7 @@ export default function App() {
   return (
     <>
       <Suspense fallback={null}>
-        <FlowField />
+        <FlowField hold={showIntro} />
       </Suspense>
       <div className="grain" aria-hidden="true" />
       <CustomCursor hidden={showIntro} />

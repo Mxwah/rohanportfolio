@@ -15,20 +15,17 @@ import { heroCurve } from "../../lib/field-link";
 // separates "white dots" from spectacle. On load the river ignites, streaming
 // in from the left.
 //
-// The river never dies: it changes mood per act. Full glory in the hero; low,
-// slow, and dim beneath experience and work (a quiet undercurrent under the
-// numbers); parked only inside ARIA's act (that stage belongs to the mark);
-// back calm for contact. Mode is read from which section covers the viewport
-// center, and every property lerps so mood changes read as the current
-// shifting, never a cut.
+// The river belongs to the hero: below it, it fades out and parks. Mode is read
+// from which section covers the viewport center, and every property lerps, so it
+// fades rather than cuts.
 //
 // Engineering notes:
 // - Particles are STATELESS: every position derives from (seed, time) in the
 //   vertex shader. No GPGPU ping-pong, nothing to corrupt, trivially robust.
 // - The canvas renders its own opaque near-black (same hex as the site bg) so
 //   the bloom composer never fights alpha compositing.
-// - The loop early-returns once fully parked, so ARIA's canvas gets the GPU
-//   to itself during its act.
+// - The loop early-returns once fully parked, so the rest of the page costs no
+//   GPU work.
 // - Reduced motion renders a single lit frame. WebGL failure leaves the flat
 //   background. DPR capped, bloom at half resolution.
 
@@ -44,7 +41,6 @@ const VERT = /* glsl */ `
   uniform float uTime;
   uniform float uIgnite;
   uniform float uYOff;
-  uniform float uDrink;
   uniform float uWake;
   uniform float uLift;
   uniform vec3 uMouse;
@@ -113,11 +109,6 @@ const VERT = /* glsl */ `
 
     wp.y += uYOff; // per-act mood: the river sinks low under later acts
 
-    // Aperture drink: as the ARIA act rises, the current drains toward it,
-    // each particle pulled at its own rate and shrinking as it goes.
-    vec3 toDrain = vec3(0.0, -4.5, -3.0) - wp;
-    wp += toDrain * uDrink * (0.3 + 0.7 * aSeed2);
-
     vec4 mv = modelViewMatrix * vec4(wp, 1.0);
     gl_Position = projectionMatrix * mv;
     float dist = max(-mv.z, 0.1);
@@ -144,7 +135,7 @@ const VERT = /* glsl */ `
     // an additively-blended field that already sums thousands of overlapping
     // sprites, so each one buys far more glow than its number suggests: the
     // first pass ran 2.2 on the front and blew the hero out.
-    gl_PointSize = aSize * (26.0 / dist) * (1.0 - 0.55 * uDrink) * (1.0 + 0.3 * glint + 0.08 * front);
+    gl_PointSize = aSize * (26.0 / dist) * (1.0 + 0.3 * glint + 0.08 * front);
     vAlpha = aAlpha * ignite * ends * tw * (1.0 + 0.28 * glint + 0.18 * core + 0.15 * front);
   }
 `;
@@ -169,7 +160,11 @@ function targetY(i: number): number {
   return -1.6 + heroCurve[i] * 3.0;
 }
 
-export function FlowField() {
+export function FlowField({ hold = false }: { hold?: boolean }) {
+  // While the opening scene covers the page the river stays unlit, so its
+  // ignition plays as the page is revealed instead of behind the overlay.
+  const holdRef = useRef(hold);
+  holdRef.current = hold;
   const mountRef = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
 
@@ -259,7 +254,6 @@ export function FlowField() {
         uIgnite: { value: 0 },
         uGlobal: { value: 1 },
         uYOff: { value: 0 },
-        uDrink: { value: 0 },
         uSurge: { value: 0 },
         uLift: { value: 1 },
         // Wake amplitude. Vanishes on its own far from the cursor (the
@@ -315,22 +309,23 @@ export function FlowField() {
 
     // Per-act moods. Whichever section covers the viewport center sets the
     // river's target: alpha, vertical offset, and flow speed all lerp there.
+    // The river belongs to the hero. Below it the river is off (and parked, so
+    // no GPU work).
     const MODES: Array<{ id: string; a: number; y: number; s: number }> = [
       { id: "model", a: 1, y: 0, s: 1 },
-      { id: "education", a: 0.18, y: -2.6, s: 0.45 },
-      { id: "experience", a: 0.18, y: -2.6, s: 0.45 },
-      { id: "projects", a: 0.18, y: -2.6, s: 0.45 },
-      { id: "simulator", a: 0.18, y: -2.6, s: 0.45 },
-      { id: "macro", a: 0.18, y: -2.6, s: 0.45 },
-      { id: "mont-ai", a: 0.18, y: -2.6, s: 0.45 },
-      { id: "aria", a: 0, y: -2.6, s: 0.4 },
-      { id: "leadership", a: 0.35, y: -1.6, s: 0.6 },
-      { id: "contact", a: 0.6, y: -0.9, s: 0.7 },
+      { id: "education", a: 0, y: -2.6, s: 0.45 },
+      { id: "experience", a: 0, y: -2.6, s: 0.45 },
+      { id: "projects", a: 0, y: -2.6, s: 0.45 },
+      { id: "simulator", a: 0, y: -2.6, s: 0.45 },
+      { id: "macro", a: 0, y: -2.6, s: 0.45 },
+      { id: "mont-ai", a: 0, y: -2.6, s: 0.45 },
+      { id: "aria", a: 0, y: -2.6, s: 0.45 },
+      { id: "leadership", a: 0, y: -1.6, s: 0.6 },
+      { id: "contact", a: 0, y: -0.9, s: 0.7 },
     ];
     const sectionEls = new Map<string, HTMLElement>();
     const target = { a: 1, y: 0, s: 1 };
     const state = { a: 1, y: 0, s: 1 };
-    let drinkTarget = 0;
     let scanCounter = 0;
     let scrollDepth = 0;
     let currentMode = "";
@@ -344,7 +339,9 @@ export function FlowField() {
       scrollDepth = Math.min(1, window.scrollY / Math.max(1, vh * 5));
       for (const m of MODES) {
         let el = sectionEls.get(m.id);
-        if (!el) {
+        // Re-look-up after a route change, when the cached node is detached.
+        if (!el?.isConnected) {
+          sectionEls.delete(m.id);
           const found = document.getElementById(m.id);
           if (!found) continue;
           sectionEls.set(m.id, found);
@@ -364,26 +361,8 @@ export function FlowField() {
           break;
         }
       }
-      // Between sections, or on a route without them: stay quietly present.
-      if (sectionEls.size === 0) {
-        target.a = 0.45;
-        target.y = -0.6;
-        target.s = 0.6;
-      }
-
-      // The aperture drink: ramps as the ARIA act rises into view, holds
-      // while its stage owns the screen, releases once it has passed.
-      const ariaEl = sectionEls.get("aria");
-      if (ariaEl) {
-        const rect = ariaEl.getBoundingClientRect();
-        if (rect.bottom < vh * 0.3) {
-          drinkTarget = 0; // past the act: the river returns
-        } else if (rect.top < vh) {
-          drinkTarget = Math.min(1, Math.max(0, 1 - rect.top / vh));
-        } else {
-          drinkTarget = 0;
-        }
-      }
+      // A route without sections (/dcf, 404) has no river.
+      if (sectionEls.size === 0) target.a = 0;
     };
 
     let frame = 0;
@@ -395,19 +374,25 @@ export function FlowField() {
 
     const renderFrame = (now: number) => {
       if (running && !reduced) frame = requestAnimationFrame(renderFrame);
-      const dt = Math.min((now - last) / 1000, 1 / 20);
+      // Fades run on wall-clock time, so the river clears just as fast on a
+      // slow device; the flow itself uses a capped step so it never jumps.
+      const real = Math.max(0, (now - last) / 1000);
+      const ease = 1 - Math.exp(-3.1 * real); // 0.05 a frame at 60fps
+      const dt = Math.min(real, 1 / 20);
       last = now;
-      elapsed += dt;
+      if (!holdRef.current) elapsed += Math.min(real, 0.25);
 
-      if (scanCounter++ % 6 === 0) scanMode();
-      state.a += (target.a - state.a) * 0.05;
-      state.y += (target.y - state.y) * 0.05;
-      state.s += (target.s - state.s) * 0.05;
+      if (scanCounter++ % 6 === 0 || real > 0.05) scanMode();
+      state.a += (target.a - state.a) * ease;
+      state.y += (target.y - state.y) * ease;
+      state.s += (target.s - state.s) * ease;
       u.uGlobal.value = state.a;
       u.uYOff.value = state.y;
-      const dk = u.uDrink.value as number;
-      u.uDrink.value = dk + (drinkTarget - dk) * 0.07;
-      if (target.a === 0 && state.a < 0.02) return; // parked: no GPU work
+      // Parked: no GPU work, and the canvas is hidden so the last frame drawn
+      // can't linger behind the page.
+      const parked = target.a === 0 && state.a < 0.02;
+      renderer.domElement.style.visibility = parked ? "hidden" : "visible";
+      if (parked) return;
 
       flowTime += dt * state.s;
       u.uTime.value = flowTime;
@@ -449,10 +434,18 @@ export function FlowField() {
       composer.render();
     };
 
+    let onStillScroll: (() => void) | undefined;
     if (reduced) {
       u.uIgnite.value = 1;
       u.uTime.value = 12;
       composer.render(); // one still, fully lit frame
+      // The still belongs to the hero too: hide it anywhere else.
+      onStillScroll = () => {
+        scanMode();
+        renderer.domElement.style.opacity = target.a === 1 ? "1" : "0";
+      };
+      onStillScroll();
+      window.addEventListener("scroll", onStillScroll, { passive: true });
     } else {
       frame = requestAnimationFrame(renderFrame);
     }
@@ -472,6 +465,7 @@ export function FlowField() {
       running = false;
       cancelAnimationFrame(frame);
       window.removeEventListener("mousemove", onMove);
+      if (onStillScroll) window.removeEventListener("scroll", onStillScroll);
       window.removeEventListener("resize", onResize);
       document.removeEventListener("visibilitychange", onVisibility);
       geometry.dispose();

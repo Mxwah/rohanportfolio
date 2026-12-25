@@ -3,7 +3,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import gsap from "gsap";
 import * as twistedRing from "ascii.rest/pieces/twisted-ring";
 import type { Piece } from "ascii.rest";
-import { AsciiPiece } from "../components/ascii/AsciiPiece";
+import { ART_COLORS, AsciiPiece } from "../components/ascii/AsciiPiece";
 import { useReducedMotion } from "../lib/useReducedMotion";
 import { skipPastPin } from "../lib/usePinnedPhases";
 import { SkipPin } from "../components/ui/SkipPin";
@@ -101,6 +101,7 @@ export function PanelSpread({ p, active }: { p: Panel; active: boolean }) {
         <AsciiPiece
           piece={p.art}
           play={active}
+          color={ART_COLORS.steel}
           className="absolute right-0 top-12 text-[4.5px] sm:right-8 sm:top-4 sm:text-[5.5px] lg:text-[7px] xl:text-[8.5px]"
         />
       ) : null}
@@ -201,16 +202,6 @@ export function ExperienceAct() {
     <section ref={sectionRef} id="experience" className="relative">
       <div ref={stageRef} className="relative flex h-[100svh] items-center overflow-hidden">
         <SkipPin onSkip={() => skipPastPin(sectionRef.current)} show={entered} />
-        {/* Legibility scrim behind the spreads: a soft dark ellipse where the
-            text lives, so numbers and context always read over the river. */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(ellipse 90% 70% at 42% 50%, rgba(11,11,13,0.8) 0%, rgba(11,11,13,0.3) 55%, rgba(11,11,13,0) 78%)",
-          }}
-        />
         <div className="relative mx-auto w-full max-w-shell px-6 sm:px-8">
           {PANELS.map((p, i) => {
             const isActive = entered && i === active;

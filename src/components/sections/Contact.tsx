@@ -10,16 +10,6 @@ const LINKEDIN = "https://www.linkedin.com/in/rohandhruv";
 export function Contact() {
   return (
     <Section id="contact" className="border-t border-line">
-      {/* Scrim: dims the river behind the whole act, so the copy reads and
-          Saturn is the subject. Full-bleed (body clips overflow-x) and feathered
-          at the top so there is no seam. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-1/2 w-screen -translate-x-1/2"
-        style={{
-          background: "linear-gradient(to bottom, rgba(11,11,13,0) 0%, rgba(11,11,13,0.88) 14%)",
-        }}
-      />
       <Reveal className="relative">
         <h2 className="max-w-3xl text-[clamp(2rem,5vw,3.5rem)] font-bold leading-[1.05] text-ink">
           Headed to Timken, summer 2027.

@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Reveal } from "../layout/Reveal";
 import { Beat } from "../ui/Beat";
 import { SkipPin } from "../ui/SkipPin";
@@ -19,6 +20,7 @@ const NODE_STROKE = "rgba(255,255,255,0.16)";
 const PIPE = "rgba(255,255,255,0.22)";
 const MONO = "Spline Sans Mono, monospace";
 
+const PHONE = "(max-width: 639px)";
 const THRESHOLDS = [0.15, 0.38, 0.62, 0.86];
 
 function Node(props: {
@@ -51,12 +53,12 @@ function Node(props: {
         textAnchor="middle"
         fill={INK}
         fontFamily={MONO}
-        fontSize={12}
+        fontSize={14}
       >
         {label}
       </text>
       {sub ? (
-        <text x={x + w / 2} y={y + h / 2 + 14} textAnchor="middle" fill={MUTED} fontFamily={MONO} fontSize={10}>
+        <text x={x + w / 2} y={y + h / 2 + 15} textAnchor="middle" fill={MUTED} fontFamily={MONO} fontSize={11}>
           {sub}
         </text>
       ) : null}
@@ -88,33 +90,73 @@ function StageGroup({ on, children }: { on: boolean; children: React.ReactNode }
   );
 }
 
-function Diagram({ stage, reduced }: { stage: number; reduced: boolean }) {
-  const corePipes = [
-    { id: "mont-p1", d: "M 200 155 C 270 155, 270 148, 340 148" },
-    { id: "mont-p2", d: "M 340 192 C 270 192, 270 185, 200 185" },
-  ];
-  const lanePipes = [
-    { id: "mont-p3", d: "M 500 140 C 570 140, 570 70, 640 70" },
-    { id: "mont-p4", d: "M 500 170 C 570 170, 570 170, 640 170" },
-    { id: "mont-p5", d: "M 500 200 C 570 200, 570 270, 640 270" },
-  ];
+// Two layouts of the same schematic, each cropped tight to its boxes so the
+// type is as large as the space allows: left to right, and top to bottom for
+// phones, where the wide one would shrink its labels to ~5px.
+const WIDE = {
+  viewBox: "15 30 776 280",
+  erp: { x: 16, y: 130, w: 184, h: 80 },
+  core: { x: 340, y: 118, w: 160, h: 104 },
+  lanes: [
+    { x: 640, y: 38, w: 150, h: 64 },
+    { x: 640, y: 138, w: 150, h: 64 },
+    { x: 640, y: 238, w: 150, h: 64 },
+  ],
+  corePipes: ["M 200 155 C 270 155, 270 148, 340 148", "M 340 192 C 270 192, 270 185, 200 185"],
+  lanePipes: [
+    "M 500 140 C 570 140, 570 70, 640 70",
+    "M 500 170 C 570 170, 570 170, 640 170",
+    "M 500 200 C 570 200, 570 270, 640 270",
+  ],
+};
+const TALL: typeof WIDE = {
+  viewBox: "0 0 340 364",
+  erp: { x: 70, y: 1, w: 200, h: 72 },
+  core: { x: 80, y: 134, w: 180, h: 84 },
+  lanes: [
+    { x: 1, y: 290, w: 108, h: 72 },
+    { x: 116, y: 290, w: 108, h: 72 },
+    { x: 231, y: 290, w: 108, h: 72 },
+  ],
+  corePipes: ["M 150 73 C 150 104, 145 104, 145 134", "M 195 134 C 195 104, 190 104, 190 73"],
+  lanePipes: [
+    "M 130 218 C 130 254, 55 254, 55 290",
+    "M 170 218 C 170 254, 170 254, 170 290",
+    "M 210 218 C 210 254, 285 254, 285 290",
+  ],
+};
+
+function Diagram({
+  stage,
+  reduced,
+  fit,
+  tall,
+}: {
+  stage: number;
+  reduced: boolean;
+  fit: boolean;
+  tall: boolean;
+}) {
+  const g = tall ? TALL : WIDE;
 
   return (
     <svg
-      viewBox="0 0 820 340"
-      className="w-full"
+      viewBox={g.viewBox}
+      // While pinned the act is exactly one screen tall, so on wide, short
+      // windows the diagram gives up height or the figure below it is cut off.
+      className={`w-full ${fit ? "max-h-[max(11rem,calc(100svh-25rem))]" : ""}`}
       role="img"
       aria-label="Mont AI system diagram: the company ERP feeds an agentic core, which drives the presales opportunity workflow, removes redundant steps, and speeds task turnaround"
     >
       <StageGroup on={stage >= 1}>
-        <Node x={40} y={130} w={160} h={80} label="Company ERP" sub="records, orders, accounts" />
+        <Node {...g.erp} label="Company ERP" sub="records, orders, accounts" />
       </StageGroup>
 
       <StageGroup on={stage >= 2}>
-        {corePipes.map((p) => (
-          <path key={p.id} id={p.id} d={p.d} fill="none" stroke={PIPE} strokeDasharray="2 5" />
+        {g.corePipes.map((d, i) => (
+          <path key={i} id={`mont-p${i + 1}`} d={d} fill="none" stroke={PIPE} strokeDasharray="2 5" />
         ))}
-        <Node x={340} y={118} w={160} h={104} label="Mont AI" sub="agentic core" strong />
+        <Node {...g.core} label="Mont AI" sub="agentic core" strong />
         {!reduced && stage >= 2 && (
           <>
             <Pulse pathId="mont-p1" dur={2.6} begin={0} />
@@ -125,12 +167,12 @@ function Diagram({ stage, reduced }: { stage: number; reduced: boolean }) {
       </StageGroup>
 
       <StageGroup on={stage >= 3}>
-        {lanePipes.map((p) => (
-          <path key={p.id} id={p.id} d={p.d} fill="none" stroke={PIPE} strokeDasharray="2 5" />
+        {g.lanePipes.map((d, i) => (
+          <path key={i} id={`mont-p${i + 3}`} d={d} fill="none" stroke={PIPE} strokeDasharray="2 5" />
         ))}
-        <Node x={640} y={38} w={150} h={64} label="Presales" sub="80 min a day" bright={stage >= 3} />
-        <Node x={640} y={138} w={150} h={64} label="Redundancy" sub="steps removed" />
-        <Node x={640} y={238} w={150} h={64} label="Turnaround" sub="tasks, faster" />
+        <Node {...g.lanes[0]} label="Presales" sub="80 min a day" bright={stage >= 3} />
+        <Node {...g.lanes[1]} label="Redundancy" sub="steps removed" />
+        <Node {...g.lanes[2]} label="Turnaround" sub="tasks, faster" />
         {!reduced && stage >= 3 && (
           <>
             <Pulse pathId="mont-p3" dur={2.2} begin={-0.3} />
@@ -151,6 +193,13 @@ export function MontAi() {
     disableOnMobile: true,
   });
   const interactive = phase >= THRESHOLDS.length;
+  const [tall, setTall] = useState(() => window.matchMedia(PHONE).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(PHONE);
+    const onChange = () => setTall(mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
 
   return (
     <section ref={sectionRef} id="mont-ai" className="relative">
@@ -163,6 +212,7 @@ export function MontAi() {
       >
         <SkipPin onSkip={skip} show={!staticLayout && !interactive} />
         <div className="mx-auto w-full max-w-shell">
+          <div className="mb-5 flex items-end justify-between gap-10">
           <Reveal>
             <div className="text-[13px] text-ink-3">Applied AI, Mont Granite</div>
             <h2 className="mt-1 text-[clamp(1.8rem,3.5vw,2.6rem)] font-bold text-ink">Mont AI</h2>
@@ -175,27 +225,28 @@ export function MontAi() {
               mode skips straight to unlocked, so drop the box rather than
               reserve empty height for captions that never fire. */}
           {!staticLayout && (
-          <div className="relative mt-4 h-14 sm:h-16">
-            <Beat on={phase === 1} className="absolute inset-0">
+          <div className="relative h-20 flex-1 text-right">
+            <Beat on={phase === 1} className="absolute inset-x-0 bottom-0">
               <p className="font-display text-[clamp(1.2rem,2.6vw,1.9rem)] font-bold text-ink">
                 The ERP holds everything.
               </p>
             </Beat>
-            <Beat on={phase === 2} className="absolute inset-0">
+            <Beat on={phase === 2} className="absolute inset-x-0 bottom-0">
               <p className="font-display text-[clamp(1.2rem,2.6vw,1.9rem)] font-bold text-ink">
                 An agent sits inside it.
               </p>
             </Beat>
-            <Beat on={phase === 3} className="absolute inset-0">
+            <Beat on={phase === 3} className="absolute inset-x-0 bottom-0">
               <p className="font-display text-[clamp(1.2rem,2.6vw,1.9rem)] font-bold text-ink">
                 It gives hours back.
               </p>
             </Beat>
           </div>
           )}
+          </div>
 
           <div className="border-y border-line py-6">
-            <Diagram stage={phase} reduced={reduced} />
+            <Diagram stage={phase} reduced={reduced} fit={!staticLayout} tall={tall} />
           </div>
 
           <Beat on={phase >= 3}>

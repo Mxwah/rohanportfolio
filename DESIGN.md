@@ -56,8 +56,7 @@ site bg color feathered to transparent, never a light glow.
 Up/down (valuation vs. price) is shown with ▲/▼ + weight, never red/green.
 
 **One sanctioned exception:** the ARIA act may use ARIA Brand Violet `#6D3AF2`,
-and only where ARIA's own guidelines reserve it: the aperture ring on the mark
-and the iris point in the act's entrance. No violet anywhere else on the site.
+and only where ARIA's own guidelines reserve it: the aperture ring on the mark. No violet anywhere else on the site.
 
 ## 4. Type (the "instrument" pairing)
 
@@ -108,7 +107,7 @@ in `index.css` + `useReducedMotion`.
 
 Single page + one route. The page is a sequence of full-viewport acts (see
 `docs/2026-07-23-engulfing-acts.md`):
-1. **Opening scene** — the name plots itself in, then hands off. The custom
+1. **Opening scene** — a small spiral galaxy, gold core to blue arms; the name plots itself in beneath, then hands off (about 3.8s, skippable). The custom
    cursor does not exist during the intro; it fades in with the hero.
 2. **Hero** — DCF-as-art (`DcfHero`) behind **the river of value**
    (`FlowField`): ~42k stateless luminous particles flowing along a
@@ -131,18 +130,10 @@ Single page + one route. The page is a sequence of full-viewport acts (see
    in the hero on purpose: the river IS the chart; bars and tables live on
    `/dcf`.
 
-   **The river never dies.** Per-act moods, read from whichever section
-   covers the viewport center, all properties lerped: hero (full, y 0,
-   speed 1) → experience/simulator/work (alpha .3, sunk −2.4, speed .45: a
-   quiet undercurrent below the content) → ARIA act (parked at 0; that
-   stage belongs to the mark, and its canvas gets the GPU) → leadership
-   (.5) → contact (.7, calm). Permanent motion: traveling surges meander
-   down the course and the width swells and narrows (pools and narrows),
-   so the river never settles into a straight channel. **The aperture
-   drink is built:** as the ARIA act rises into view, the current drains
-   toward it (per-particle pull rates, shrinking points), holds while the
-   act owns the screen, and the river returns after. Future candidate:
-   per-act particle formations.
+   **The river belongs to the hero** (changed Jan 2027, Rohan's call; it used
+   to run dimmed under every act). Below the hero it fades out and parks (no
+   GPU work), and the ASCII pieces carry the page. No river on `/dcf` or the 404. It lights
+   only once the opening scene has cleared.
 3. **Education** (`Education.tsx`, `#education`) — its own addressable
    section in the composed-spread language (reuses `PanelSpread`): U Akron
    set huge, 3.83 GPA counting on the baseline rule, Honors College, Dean's
@@ -213,19 +204,12 @@ Mobile: all cinematic acts + experience un-pin below `md` (`disableOnMobile` in
 scroll. A11y: `Beat` hidden state uses `visibility: hidden` (removes controls
 from tab order) + `aria-hidden`. Macro no longer overrides the user's chosen
 scenario on re-entry (one-time handoff ref).
-8. **ARIA** (`src/acts/aria`) — the crescendo. Aperture-iris entrance (black,
-   violet point, circle blooms open). The visitor's scroll assembles the mark
-   (shutter bloom; the violet ring snaps in last), and **the founder story is
-   scroll-choreographed too**: after the ring locks, the text cascades in line
-   by line (rise + blur-clear, GSAP-scrubbed `.aria-line` stagger in the same
-   pinned timeline; pin length 260%). Nothing in the act is on a timer; the
-   scrollbar is the timeline.
-   The object is environment-lit polished metal (procedural Lightformer studio,
-   no HDRI fetch) with an anodized-violet ring. Once assembled it hangs with a
-   bounded sway and float, **never a full rotation** (an extruded logo edge-on
-   reads as a cardboard cutout), plus cursor parallax. Founder story staggers
-   in on lock. Lazy-loaded R3F; flat brand SVG when WebGL is missing; plain
-   readable section under reduced motion.
+8. **ARIA** (`src/acts/aria`) — mark on the left, founder story on the right,
+   in normal scroll (Jan 2027: it was a 2.6-screen pin opening on black, which
+   read as dead space). The mark is an ASCII piece computed from the brand SVG's
+   geometry (`aria-mark.ts`): blades grow out of the violet ring in turn, then it
+   turns slowly in its own plane (24s a revolution) under a drifting light.
+   Never turned edge-on in 3D: that reads as a cardboard cutout.
 10. **Contact** — internship-seeking statement, email + LinkedIn.
 11. **`/dcf`** — full instrument (projection table now; editable inputs + WACC
    sensitivity next).
@@ -252,12 +236,14 @@ live.
 
 ### ASCII pieces
 
-One per spot, from ascii.rest (MIT, notice in `public/licenses.txt`): butterfly
-(opening scene), twisted ring (Timken spread), owl (trading agent row), Saturn
-(Contact), black hole (404). All in the site's ink except Saturn, the only
-colour on the site. They run only while on screen and hold a still frame under
-reduced motion. Saturn is computed in a worker because its setup would block
-the page for about 270ms.
+One per spot, from ascii.rest (MIT, notice in `public/licenses.txt`): spiral
+galaxy (opening scene), twisted ring (Timken spread), owl (trading agent row), Saturn
+(Contact), black hole (404), plus our own ARIA mark. These are the only colour on the site: one muted
+tone each (`ART_COLORS`: steel ring, amber owl, ice black hole), the opening
+galaxy in gold, violet and blue, Saturn in its own gold. Text and UI stay monochrome.
+They run only while on screen and hold a still frame under
+reduced motion. Saturn is computed in a worker
+(`useWorkerPiece`) because its setup would block the page for about 270ms.
 
 ## 9. Anti-slop contract (non-negotiable)
 
@@ -282,8 +268,7 @@ Every component is held to these. Derived from the Impeccable brand register.
 ## 10. Stack
 
 React 18 + Vite + TypeScript + Tailwind. `gsap` + ScrollTrigger (pinned acts),
-`lenis` (smooth scroll, drives ScrollTrigger via the GSAP ticker), `three` +
-`@react-three/fiber` + `three-stdlib` (contour field, ARIA act), `d3` (model
+`lenis` (smooth scroll, drives ScrollTrigger via the GSAP ticker), `three` (the river), `d3` (model
 chart), `motion` (micro-interactions), `react-router-dom` (`/dcf`).
 Conventions: functional components, TS-first, named exports, `lowercase-dashes`
 folders, early returns.
